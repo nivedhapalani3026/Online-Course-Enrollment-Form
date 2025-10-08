@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Course Enrollment Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      padding: 20px;
+    }
+    h2 {
+      color: #333;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .radio-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 5px;
+    }
+    .course {
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f9f9f9;
+      margin-top: 10px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .add-btn {
+      background: #28a745;
+      color: #fff;
+    }
+    .remove-btn {
+      background: #dc3545;
+      color: #fff;
+    }
+    .next-btn {
+      background: #007bff;
+      color: #fff;
+    }
+    .back-btn {
+      background: #6c757d;
+      color: #fff;
+    }
+    .progress {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .hidden {
+      display: none;
+    }
+    .review {
+      background: #eef;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .success {
+      text-align: center;
+      color: green;
+      font-weight: bold;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Online Course Enrollment Form</h2>
+  <div class="progress" id="progress">Step 1 of 3: Student Details</div>
+  
+  <form id="enrollForm">
+    <!-- Step 1: Student Details -->
+    <div id="step1">
+      <label>Full Name:</label>
+      <input type="text" id="name" required />
+
+      <label>Email:</label>
+      <input type="email" id="email" required />
+
+      <label>Country:</label>
+      <select id="country" required>
+        <option value="">Select Country</option>
+        <option>India</option>
+        <option>USA</option>
+        <option>UK</option>
+        <option>Canada</option>
+      </select>
+
+      <label>Gender:</label>
+      <div class="radio-group">
+        <label><input type="radio" name="gender" value="Male" required /> Male</label>
+        <label><input type="radio" name="gender" value="Female" /> Female</label>
+      </div>
+
+      <button type="button" class="next-btn" id="nextToCourses">Next →</button>
+    </div>
+
+    <!-- Step 2: Courses -->
+    <div id="step2" class="hidden">
+      <h3>Course Selection</h3>
+      <div id="courses"></div>
+      <button type="button" class="add-btn" id="addCourse">+ Add Course</button><br>
+      <button type="button" class="back-btn" id="backToDetails">← Back</button>
+      <button type="button" class="next-btn" id="reviewBtn">Next →</button>
+    </div>
+
+    <!-- Step 3: Review -->
+    <div id="step3" class="hidden">
+      <h3>Review Your Data</h3>
+      <div class="review" id="reviewData"></div>
+      <button type="button" class="back-btn" id="backToCourses">← Back</button>
+      <button type="submit" class="next-btn">Confirm Submission</button>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMsg" class="hidden success">
+      ✅ Enrollment Successful!<br>
+      Your form has been submitted.
+    </div>
+  </form>
+
+  <script>
+    const progress = document.getElementById('progress');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const successMsg = document.getElementById('successMsg');
+    const coursesDiv = document.getElementById('courses');
+    const reviewDiv = document.getElementById('reviewData');
+
+    let courseCount = 0;
+    const existingEmails = ["test@example.com", "john@gmail.com"];
+
+    // Simulated async email check
+    async function checkEmailExists(email) {
+      return new Promise(resolve => {
+        setTimeout(() => resolve(existingEmails.includes(email)), 1000);
+      });
+    }
+
+    document.getElementById('nextToCourses').addEventListener('click', async () => {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const country = document.getElementById('country').value;
+      const gender = document.querySelector('input[name="gender"]:checked');
+
+      if (!name || !email || !country || !gender) {
+        alert("Please fill all required fields!");
+        return;
+      }
+
+      progress.textContent = "Checking email availability...";
+      const emailExists = await checkEmailExists(email);
+
+      if (emailExists) {
+        alert("Email already exists! Try a different one.");
+        progress.textContent = "Step 1 of 3: Student Details";
+        return;
+      }
+
+      step1.classList.add('hidden');
+      step2.classList.remove('hidden');
+      progress.textContent = "Step 2 of 3: Course Selection";
+    });
+
+    document.getElementById('backToDetails').addEventListener('click', () => {
+      step2.classList.add('hidden');
+      step1.classList.remove('hidden');
+      progress.textContent = "Step 1 of 3: Student Details";
+    });
+
+    document.getElementById('addCourse').addEventListener('click', () => {
+      courseCount++;
+      const courseDiv = document.createElement('div');
+      courseDiv.classList.add('course');
+      courseDiv.innerHTML = `
+        <label>Course Name:</label>
+        <select class="courseName" required>
+          <option value="">Select Course</option>
+          <option>React Basics</option>
+          <option>JavaScript Mastery</option>
+          <option>UI/UX Design</option>
+          <option>Data Science</option>
+        </select>
+        <label>Duration (months):</label>
+        <input type="number" class="duration" min="1" required />
+        <label>Fees (USD):</label>
+        <input type="number" class="fees" min="1" required />
+        <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Remove</button>
+      `;
+      coursesDiv.appendChild(courseDiv);
+    });
+
+    document.getElementById('reviewBtn').addEventListener('click', () => {
+      const courseList = document.querySelectorAll('.course');
+      if (courseList.length === 0) {
+        alert("Please add at least one course!");
+        return;
+      }
+
+      let valid = true;
+      const courses = [];
+      courseList.forEach(c => {
+        const name = c.querySelector('.courseName').value;
+        const dur = c.querySelector('.duration').value;
+        const fees = c.querySelector('.fees').value;
+        if (!name || !dur || !fees) valid = false;
+        courses.push({ name, dur, fees });
+      });
+
+      if (!valid) {
+        alert("Please fill all course fields!");
+        return;
+      }
+
+      const studentData = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        country: document.getElementById('country').value,
+        gender: document.querySelector('input[name="gender"]:checked').value,
+        courses
+      };
+
+      reviewDiv.innerHTML = `
+        <p><b>Name:</b> ${studentData.name}</p>
+        <p><b>Email:</b> ${studentData.email}</p>
+        <p><b>Country:</b> ${studentData.country}</p>
+        <p><b>Gender:</b> ${studentData.gender}</p>
+        <h4>Courses:</h4>
+        <ul>${studentData.courses.map(c => `<li>${c.name} - ${c.dur} months - $${c.fees}</li>`).join('')}</ul>
+      `;
+
+      step2.classList.add('hidden');
+      step3.classList.remove('hidden');
+      progress.textContent = "Step 3 of 3: Review & Confirm";
+    });
+
+    document.getElementById('backToCourses').addEventListener('click', () => {
+      step3.classList.add('hidden');
+      step2.classList.remove('hidden');
+      progress.textContent = "Step 2 of 3: Course Selection";
+    });
+
+    document.getElementById('enrollForm').addEventListener('submit', e => {
+      e.preventDefault();
+      step3.classList.add('hidden');
+      successMsg.classList.remove('hidden');
+      progress.textContent = "✅ Completed";
+      e.target.reset();
+      coursesDiv.innerHTML = "";
+      courseCount = 0;
+      setTimeout(() => location.reload(), 3000);
+    });
+  </script>
+</body>
+</html>
